@@ -1,8 +1,8 @@
 import React from 'react';
 
-type Props = {x: number; y?: number; flip?: number; scale?: number; jacket: string; shade: string; hair: string; eye: string; mouth: boolean; stretch?: number};
+type Props = {x: number; y?: number; flip?: number; scale?: number; jacket: string; shade: string; hair: string; eye: string; mouth: boolean; stretch?: number; rabbit?: boolean};
 
-export const Fighter: React.FC<Props> = ({x, y = 1150, flip = 1, scale = 1, jacket, shade, hair, eye, mouth, stretch = 0}) => {
+export const Fighter: React.FC<Props> = ({x, y = 1150, flip = 1, scale = 1, jacket, shade, hair, eye, mouth, stretch = 0, rabbit = false}) => {
   const hand = 260 + stretch;
   return (
     <g transform={`translate(${x} ${y}) scale(${flip * scale} ${scale})`} stroke="#140b1e" strokeWidth={9} strokeLinejoin="round">
@@ -18,6 +18,14 @@ export const Fighter: React.FC<Props> = ({x, y = 1150, flip = 1, scale = 1, jack
       <circle cx={hand} cy={-40} r={stretch > 50 ? 70 : 48} fill="#f0b98c" />
       <path d="M-30 -195H35V-140H-30Z" fill="#d99c72" />
       <path d="M-105 -350Q-110 -230 -40 -185L15 -165L75 -205Q115 -250 108 -360Q0 -430 -105 -350Z" fill="#f0b98c" />
+      {rabbit && (
+        <g fill="#15131c">
+          <path d="M-90 -400Q-190 -700 -100 -720Q-30 -700 -20 -420Z M20 -420Q40 -700 120 -710Q200 -680 90 -400Z" />
+          <path d="M-85 -450Q-135 -650 -95 -665Q-60 -650 -50 -455Z M50 -455Q65 -645 115 -655Q150 -630 90 -450Z" fill="#ff5c9a" stroke="none" />
+          <path d="M-150 -250Q-170 -470 0 -465Q170 -470 150 -250L105 -215Q140 -395 0 -390Q-140 -395 -100 -215Z" />
+          <circle cx={-150} cy={190} r={55} fill="#fff" />
+        </g>
+      )}
       <path d="M-120 -290L-185 -350L-130 -360L-190 -450L-100 -430L-110 -530L-30 -465L20 -560L55 -465L140 -520L115 -420L190 -420L125 -360L150 -290L105 -310L85 -385L55 -335L30 -395L-5 -330L-35 -390L-65 -335L-90 -375Z" fill={hair} />
       {[-35, 55].map((ex) => (
         <g key={ex}>

@@ -9,14 +9,15 @@ const END = 75;
 export const totalFrames = (s: number[]) => s.reduce((a, b) => a + b, 0) + END;
 
 const captions = [
-  'هادا علاء.\nخرج يشري الخبز قبل المغرب',
-  'ولكن طاح فبرميل\nديال المسكة السحرية!',
-  'أويلي!\nيدي ولات مطاط!',
+  'هادا White.\nكيلعب فري فاير حتى كينسى راسو',
+  'ولكن الصاعقة\nضربات ليه التيليفون!',
+  'White: أويلي!\nوليت أرنب كحل!',
   'حمزة: هاد الحومة\nديالي أنا!',
-  'علاء: آجي!\nآجي نوريك!',
+  'White: آجي!\nآجي نوريك!',
 ];
 
-const HERO = {jacket: '#2f6bff', shade: '#1d46b8', hair: '#17111f', eye: '#19b9ff'};
+const HERO = {jacket: '#f4f4f8', shade: '#c9c9d6', hair: '#f8f8ff', eye: '#19b9ff'};
+const RABBIT = {jacket: '#15131c', shade: '#08070c', hair: '#f8f8ff', eye: '#ff2e63', rabbit: true};
 const RIVAL = {jacket: '#d7332f', shade: '#97201f', hair: '#e8551e', eye: '#ffb000'};
 const clamp = {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'} as const;
 
@@ -57,13 +58,15 @@ const Star: React.FC<{x: number; y: number; r: number; color: string}> = ({x, y,
   />
 );
 
-const Barrel: React.FC = () => (
-  <g stroke="#140b1e" strokeWidth={9}>
-    <path d="M360 1330Q330 1500 370 1690H710Q750 1500 720 1330Z" fill="#8a5a2b" />
-    <ellipse cx={540} cy={1330} rx={180} ry={45} fill="#ff6fb5" />
-    <path d="M345 1420H735M345 1600H735" />
-    <text x={540} y={1540} fontSize={80} fontFamily={FONT} fontWeight={700} textAnchor="middle" fill="#fff" stroke="none">مسكة</text>
+const Phone: React.FC<{x: number; y: number}> = ({x, y}) => (
+  <g transform={`translate(${x} ${y})`} stroke="#140b1e" strokeWidth={9}>
+    <rect x={-85} y={-45} width={170} height={90} rx={18} fill="#222" />
+    <rect x={-65} y={-30} width={130} height={60} fill="#5ee7ff" stroke="none" />
   </g>
+);
+
+const Bolt: React.FC = () => (
+  <path d="M640 -100L470 560H600L430 1100L760 440H610L780 -100Z" fill="#fff36b" stroke="#fff" strokeWidth={16} />
 );
 
 const Scene: React.FC<{i: number; len: number}> = ({i, len}) => {
@@ -77,14 +80,21 @@ const Scene: React.FC<{i: number; len: number}> = ({i, len}) => {
       <svg viewBox="0 0 1080 1920" style={{transform: `translateX(${shake}px) scale(${zoom})`}}>
         <Town />
         {i === 0 && <Fighter {...HERO} x={interpolate(f, [0, len], [180, 620], clamp)} y={1150 + Math.abs(Math.sin(f / 5)) * -30} mouth={false} />}
+        {i === 0 && <Phone x={interpolate(f, [0, len], [180, 620], clamp) + 250} y={1100} />}
         {i === 1 && (
           <>
-            <Fighter {...HERO} x={540} y={interpolate(f, [0, 30], [200, 1250], clamp)} mouth={f < 30} />
-            <Barrel />
-            {f > 30 && <Star x={540} y={1280} r={interpolate(f, [30, 48], [50, 420], clamp)} color="#ff6fb5" />}
+            <Fighter {...(f < 42 ? HERO : RABBIT)} x={540} mouth={f > 30 && f < 50} />
+            {f < 30 && <Phone x={790} y={1100} />}
+            {f > 26 && f < 42 && <Bolt />}
+            {f >= 30 && f < 60 && <Star x={540} y={1100} r={interpolate(f, [30, 58], [80, 620], clamp)} color="#8b5cff" />}
           </>
         )}
-        {i === 2 && <Fighter {...HERO} x={220} mouth={talking} stretch={interpolate(f, [10, 30, 55, 75], [0, 520, 380, 560], clamp)} />}
+        {i === 2 && (
+          <>
+            <circle cx={540} cy={1100} r={480} fill="#8b5cff" opacity={0.35 + 0.1 * Math.sin(f / 3)} />
+            <Fighter {...RABBIT} x={540} y={1150 - Math.abs(Math.sin(f / 9)) * 220} scale={1.1} mouth={talking} />
+          </>
+        )}
         {i === 3 && (
           <>
             <circle cx={540} cy={1100} r={520} fill="#ff5a1f" opacity={0.35 + 0.1 * Math.sin(f / 3)} />
@@ -94,7 +104,7 @@ const Scene: React.FC<{i: number; len: number}> = ({i, len}) => {
         {i === 4 && (
           <>
             <Fighter {...RIVAL} x={interpolate(f, [45, 70], [850, 1500], clamp)} y={interpolate(f, [45, 70], [1150, 500], clamp)} flip={-1} mouth={f > 45} />
-            <Fighter {...HERO} x={200} mouth={talking} stretch={interpolate(f, [30, 45, 70], [0, 340, 120], clamp)} />
+            <Fighter {...RABBIT} x={200} mouth={talking} stretch={interpolate(f, [30, 45, 70], [0, 340, 120], clamp)} />
             {f > 45 && f < 75 && <Star x={770} y={1110} r={220} color="#ffd23f" />}
           </>
         )}
@@ -122,7 +132,7 @@ export const Reel: React.FC = () => {
               <Audio src={staticFile(`v${i}.mp3`)} />
             </Sequence>
             {i === 1 && <Sequence from={30}><Audio src={staticFile('boom.wav')} volume={0.7} /></Sequence>}
-            {i === 2 && <Sequence from={10}><Audio src={staticFile('stretch.wav')} volume={0.5} /></Sequence>}
+            {i === 2 && <Sequence from={0}><Audio src={staticFile('stretch.wav')} volume={0.5} /></Sequence>}
             {i === 4 && <Sequence from={45}><Audio src={staticFile('boom.wav')} volume={0.8} /></Sequence>}
           </Sequence>
         );
