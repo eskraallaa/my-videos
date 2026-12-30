@@ -1,33 +1,137 @@
 import React from 'react';
-import {AbsoluteFill, Sequence, interpolate, spring, useCurrentFrame, useVideoConfig} from 'remotion';
+import {AbsoluteFill, Audio, Sequence, interpolate, staticFile, useCurrentFrame} from 'remotion';
+import durations from './durations.json';
+import {Fighter} from './Fighter';
 
-const slides = [
-  {text: 'بغيتي تبدل حياتك؟', color: '#1d3557'},
-  {text: 'بدا بحاجة صغيرة اليوم', color: '#2a6f5b'},
-  {text: 'وعاودها غدا', color: '#8a3b2b'},
-  {text: 'شنو هي الحاجة ديالك؟\nكتبها فالتعليقات 👇', color: '#3d2c5e'},
+const FONT = '"Noto Sans Arabic", sans-serif';
+export const sceneFrames = () => (durations as number[]).map((d) => Math.max(105, Math.ceil(d * 30) + 40));
+const END = 75;
+export const totalFrames = (s: number[]) => s.reduce((a, b) => a + b, 0) + END;
+
+const captions = [
+  'هادا علاء.\nخرج يشري الخبز قبل المغرب',
+  'ولكن طاح فبرميل\nديال المسكة السحرية!',
+  'أويلي!\nيدي ولات مطاط!',
+  'حمزة: هاد الحومة\nديالي أنا!',
+  'علاء: آجي!\nآجي نوريك!',
 ];
 
-const Slide: React.FC<{text: string; color: string}> = ({text, color}) => {
-  const frame = useCurrentFrame();
-  const {fps} = useVideoConfig();
-  const scale = spring({frame, fps, config: {damping: 14}});
-  const opacity = interpolate(frame, [0, 8], [0, 1], {extrapolateRight: 'clamp'});
+const HERO = {jacket: '#2f6bff', shade: '#1d46b8', hair: '#17111f', eye: '#19b9ff'};
+const RIVAL = {jacket: '#d7332f', shade: '#97201f', hair: '#e8551e', eye: '#ffb000'};
+const clamp = {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'} as const;
+
+const Town: React.FC = () => (
+  <g>
+    <defs>
+      <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stopColor="#1b1446" />
+        <stop offset="0.45" stopColor="#7b2f6b" />
+        <stop offset="0.75" stopColor="#ee6c4d" />
+        <stop offset="1" stopColor="#ffc36b" />
+      </linearGradient>
+    </defs>
+    <rect x={-100} y={-100} width={1280} height={2120} fill="url(#sky)" />
+    <circle cx={560} cy={780} r={200} fill="#ffe29a" />
+    <rect x={680} y={450} width={120} height={700} fill="#5a2a55" />
+    <path d="M700 450Q740 370 780 450Z" fill="#5a2a55" />
+    {[[-40, 800, 270], [230, 930, 180], [410, 1000, 240], [790, 880, 330]].map(([x, y, w]) => (
+      <g key={x}>
+        <rect x={x} y={y} width={w} height={1500 - y} fill="#3b1c45" />
+        {[0, 1].map((r) => [0, 1].map((c) => (
+          <path key={`${r}${c}`} d={`M${x + 45 + c * 90} ${y + 140 + r * 150}v-55q22 -43 44 0v55Z`} fill="#ffcf6e" />
+        )))}
+      </g>
+    ))}
+    <rect x={-100} y={1420} width={1280} height={600} fill="#6b3b32" />
+    {[1470, 1560, 1680, 1830].map((y) => <path key={y} d={`M-100 ${y}H1180`} stroke="#4a2622" strokeWidth={6} />)}
+  </g>
+);
+
+const Star: React.FC<{x: number; y: number; r: number; color: string}> = ({x, y, r, color}) => (
+  <polygon
+    points={Array.from({length: 24}, (_, i) => {
+      const q = i % 2 === 0 ? r : r * 0.45;
+      return `${x + Math.cos((i * Math.PI) / 12) * q},${y + Math.sin((i * Math.PI) / 12) * q}`;
+    }).join(' ')}
+    fill="#fff" stroke={color} strokeWidth={14}
+  />
+);
+
+const Barrel: React.FC = () => (
+  <g stroke="#140b1e" strokeWidth={9}>
+    <path d="M360 1330Q330 1500 370 1690H710Q750 1500 720 1330Z" fill="#8a5a2b" />
+    <ellipse cx={540} cy={1330} rx={180} ry={45} fill="#ff6fb5" />
+    <path d="M345 1420H735M345 1600H735" />
+    <text x={540} y={1540} fontSize={80} fontFamily={FONT} fontWeight={700} textAnchor="middle" fill="#fff" stroke="none">مسكة</text>
+  </g>
+);
+
+const Scene: React.FC<{i: number; len: number}> = ({i, len}) => {
+  const f = useCurrentFrame();
+  const talking = f > 8 && f < 8 + (durations as number[])[i] * 30 && Math.floor(f / 4) % 2 === 0;
+  const hit = i === 1 ? 30 : i === 4 ? 45 : -100;
+  const shake = f > hit && f < hit + 18 ? Math.sin(f * 2.5) * 25 : 0;
+  const zoom = interpolate(f, [0, len], [1, 1.08], clamp);
   return (
-    <AbsoluteFill style={{backgroundColor: color, justifyContent: 'center', alignItems: 'center', padding: 90}}>
-      <div dir="rtl" style={{color: 'white', fontFamily: '"Noto Sans Arabic", "Noto Color Emoji", sans-serif', fontSize: 96, fontWeight: 700, lineHeight: 1.6, textAlign: 'center', whiteSpace: 'pre-line', opacity, transform: `scale(${scale})`}}>
-        {text}
+    <AbsoluteFill>
+      <svg viewBox="0 0 1080 1920" style={{transform: `translateX(${shake}px) scale(${zoom})`}}>
+        <Town />
+        {i === 0 && <Fighter {...HERO} x={interpolate(f, [0, len], [180, 620], clamp)} y={1150 + Math.abs(Math.sin(f / 5)) * -30} mouth={false} />}
+        {i === 1 && (
+          <>
+            <Fighter {...HERO} x={540} y={interpolate(f, [0, 30], [200, 1250], clamp)} mouth={f < 30} />
+            <Barrel />
+            {f > 30 && <Star x={540} y={1280} r={interpolate(f, [30, 48], [50, 420], clamp)} color="#ff6fb5" />}
+          </>
+        )}
+        {i === 2 && <Fighter {...HERO} x={220} mouth={talking} stretch={interpolate(f, [10, 30, 55, 75], [0, 520, 380, 560], clamp)} />}
+        {i === 3 && (
+          <>
+            <circle cx={540} cy={1100} r={520} fill="#ff5a1f" opacity={0.35 + 0.1 * Math.sin(f / 3)} />
+            <Fighter {...RIVAL} x={540} scale={interpolate(f, [0, 15], [0.6, 1.25], clamp)} mouth={talking} />
+          </>
+        )}
+        {i === 4 && (
+          <>
+            <Fighter {...RIVAL} x={interpolate(f, [45, 70], [850, 1500], clamp)} y={interpolate(f, [45, 70], [1150, 500], clamp)} flip={-1} mouth={f > 45} />
+            <Fighter {...HERO} x={200} mouth={talking} stretch={interpolate(f, [30, 45, 70], [0, 340, 120], clamp)} />
+            {f > 45 && f < 75 && <Star x={770} y={1110} r={220} color="#ffd23f" />}
+          </>
+        )}
+      </svg>
+      <div dir="rtl" style={{position: 'absolute', top: 220, left: 60, right: 60, background: '#fff', border: '9px solid #140b1e', borderRadius: 60, padding: '30px 20px', textAlign: 'center', fontFamily: FONT, fontWeight: 700, fontSize: 66, lineHeight: 1.6, whiteSpace: 'pre-line', color: '#140b1e'}}>
+        {captions[i]}
       </div>
     </AbsoluteFill>
   );
 };
 
-export const Reel: React.FC = () => (
-  <AbsoluteFill>
-    {slides.map((s, i) => (
-      <Sequence key={s.text} from={i * 75} durationInFrames={75}>
-        <Slide {...s} />
+export const Reel: React.FC = () => {
+  const frames = sceneFrames();
+  let start = 0;
+  return (
+    <AbsoluteFill style={{backgroundColor: '#1b1446'}}>
+      <Audio src={staticFile('music.wav')} volume={0.18} />
+      {frames.map((len, i) => {
+        const from = start;
+        start += len;
+        return (
+          <Sequence key={i} from={from} durationInFrames={len}>
+            <Scene i={i} len={len} />
+            <Sequence from={8}>
+              <Audio src={staticFile(`v${i}.mp3`)} />
+            </Sequence>
+            {i === 1 && <Sequence from={30}><Audio src={staticFile('boom.wav')} volume={0.7} /></Sequence>}
+            {i === 2 && <Sequence from={10}><Audio src={staticFile('stretch.wav')} volume={0.5} /></Sequence>}
+            {i === 4 && <Sequence from={45}><Audio src={staticFile('boom.wav')} volume={0.8} /></Sequence>}
+          </Sequence>
+        );
+      })}
+      <Sequence from={start} durationInFrames={END}>
+        <AbsoluteFill style={{backgroundColor: '#140b1e', justifyContent: 'center', alignItems: 'center', color: '#ffd23f', fontFamily: FONT, fontWeight: 700, fontSize: 130}}>
+          <div dir="rtl">يتبع... 🔥</div>
+        </AbsoluteFill>
       </Sequence>
-    ))}
-  </AbsoluteFill>
-);
+    </AbsoluteFill>
+  );
+};
