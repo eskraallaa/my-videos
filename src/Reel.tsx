@@ -92,7 +92,7 @@ const Scene: React.FC<{i: number; len: number}> = ({i, len}) => {
         {i === 2 && (
           <>
             <circle cx={540} cy={1100} r={480} fill="#8b5cff" opacity={0.35 + 0.1 * Math.sin(f / 3)} />
-            <Fighter {...RABBIT} x={540} y={1150 - Math.abs(Math.sin(f / 9)) * 220} scale={1.1} mouth={talking} />
+            <Fighter {...RABBIT} x={540} y={1150 - Math.abs(Math.sin(f / 9)) * 40} scale={1} mouth={talking} />
           </>
         )}
         {i === 3 && (
@@ -109,7 +109,7 @@ const Scene: React.FC<{i: number; len: number}> = ({i, len}) => {
           </>
         )}
       </svg>
-      <div dir="rtl" style={{position: 'absolute', top: 220, left: 60, right: 60, background: '#fff', border: '9px solid #140b1e', borderRadius: 60, padding: '30px 20px', textAlign: 'center', fontFamily: FONT, fontWeight: 700, fontSize: 66, lineHeight: 1.6, whiteSpace: 'pre-line', color: '#140b1e'}}>
+      <div dir="rtl" style={{position: 'absolute', top: 90, left: 60, right: 60, background: '#fff', border: '9px solid #140b1e', borderRadius: 60, padding: '30px 20px', textAlign: 'center', fontFamily: FONT, fontWeight: 700, fontSize: 58, lineHeight: 1.6, whiteSpace: 'pre-line', color: '#140b1e'}}>
         {captions[i]}
       </div>
     </AbsoluteFill>
