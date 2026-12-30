@@ -15,9 +15,11 @@ jobs:
       - name: Make sample
         run: |
           mkdir -p samples /tmp/v
-          edge-tts --voice ar-MA-JamalNeural --text "أنا هو البطل ديال هاد الحومة، وعندي قوة البرق!" --write-media /tmp/v/1.mp3
-          edge-tts --voice ar-MA-JamalNeural --rate=+15% --pitch=+10Hz --text "آ وجه الطاجين المحروق! اليوم غادي تشوف النجوم فوسط النهار!" --write-media /tmp/v/2.mp3
-          ffmpeg -y -i /tmp/v/1.mp3 -i /tmp/v/2.mp3 -filter_complex "[0:a]apad=pad_dur=0.7[a];[a][1:a]concat=n=2:v=0:a=1" samples/voice.mp3
+          V=ar-MA-JamalNeural
+          edge-tts --voice $V --rate=+18% --pitch=+8Hz --volume=+30% --text "أنا البطل! أنا مول البرق!" --write-media /tmp/v/1.mp3
+          edge-tts --voice $V --rate=+22% --pitch=+15Hz --volume=+40% --text "آجي! آجي لهنا! يا راس البطاطا!" --write-media /tmp/v/2.mp3
+          edge-tts --voice $V --rate=+10% --pitch=-5Hz --volume=+40% --text "اليوم، غادي ناكلك العصا!" --write-media /tmp/v/3.mp3
+          ffmpeg -y -f lavfi -i "anoisesrc=color=brown:duration=0.9:amplitude=0.9" -i /tmp/v/1.mp3 -i /tmp/v/2.mp3 -i /tmp/v/3.mp3 -filter_complex "[0:a]aresample=44100,afade=t=out:st=0.15:d=0.75[t];[1:a]aresample=44100,apad=pad_dur=0.2[a];[2:a]aresample=44100,apad=pad_dur=0.2[b];[3:a]aresample=44100,aecho=0.8:0.7:70:0.3[c];[t][a][b][c]concat=n=4:v=0:a=1,acompressor=threshold=-18dB:ratio=3:makeup=2,alimiter=limit=0.95" samples/voice.mp3
       - name: Save sample
         run: |
           git config user.name "github-actions[bot]"
