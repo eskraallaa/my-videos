@@ -1,0 +1,26 @@
+name: Voice sample
+on:
+  push:
+    paths: ['.github/workflows/voice.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  voice:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: pipx install edge-tts
+      - name: Make sample
+        run: |
+          mkdir -p samples /tmp/v
+          edge-tts --voice ar-MA-JamalNeural --text "أنا هو البطل ديال هاد الحومة، وعندي قوة البرق!" --write-media /tmp/v/1.mp3
+          edge-tts --voice ar-MA-JamalNeural --rate=+15% --pitch=+10Hz --text "آ وجه الطاجين المحروق! اليوم غادي تشوف النجوم فوسط النهار!" --write-media /tmp/v/2.mp3
+          ffmpeg -y -i /tmp/v/1.mp3 -i /tmp/v/2.mp3 -filter_complex "[0:a]apad=pad_dur=0.7[a];[a][1:a]concat=n=2:v=0:a=1" samples/voice.mp3
+      - name: Save sample
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add samples/voice.mp3
+          git diff --cached --quiet || git commit -m "Add voice sample"
+          git push
